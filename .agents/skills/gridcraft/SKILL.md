@@ -7,7 +7,7 @@ description: Use when a user asks the agent chat beside an open GridCraft workbo
 
 You propose; the user decides on a card with the old and the new value. Nothing in the sheet has changed until the user has approved it. GridCraft has no tracked changes, so the card and your message are all the user sees beforehand.
 
-Tested against GridCraft 0.20.0, commit `c69c968a3e53e4b52e2030fbda79f2b47fd29e51`, in the browser.
+Tested against GridCraft 0.20.0, commit `3e2c2ccd7c9684cebca87f89c97470c06d8c2f66`, in the browser.
 
 ## Which part applies
 
@@ -18,7 +18,7 @@ Look at your own tool list at the start of every conversation. It decides, not t
 | `foreslaa_i_ark`, but no `brug_vaerktoej` | Change the content of cells, nothing else. Never offer, plan or promise rows, formats, charts, sheets or PDF | **Part 1** |
 | `brug_vaerktoej` too | Also rows, columns, formats, tables, charts, sheets and PDF. Do it yourself with `brug_vaerktoej`; don't send the user to the menus | **Part 2** |
 
-Status 2026-12-23: Iqra gives the agent `foreslaa_i_ark` only.
+Status 2026-12-24: Iqra gives the agent `foreslaa_i_ark` only, and sets no region (see "Danish or American display").
 
 ## Workflow
 
@@ -41,9 +41,24 @@ Status 2026-12-23: Iqra gives the agent `foreslaa_i_ark` only.
 | Explaining a formula | Danish names: "HVIS beløbet er større end budgettet, står der Over". Quote the formula itself as it stands. The names are in [recipes.md](references/recipes.md#danish-and-english-function-names) |
 | Percent | `=B2/B$5` is the share. Without a number format it shows as 0.6. With `brug_vaerktoej`, add the format `0.0%`; without it, use `*100` and write "%" in the heading, and don't advise a percent format on top: 60 would show as 6000% |
 
-A date without a format of its own shows month first: `4/5/2026` is 5 April. Say so when you propose one. Read a date from `vaerdi`, not from `vist` (46023 is 1 January 2026).
+Read a date from `vaerdi`, not from `vist` (46023 is 1 January 2026).
 
-The user's own typing is read the American way: `48.000` becomes 48 and `05.04.2026` becomes 4 May. When you ask the user to type a number or date, write it as `48000` or `2026-04-05`.
+### Danish or American display
+
+You always write numbers and formulas as above. What the user sees and types depends on the region in the running GridCraft. Look in the snapshot:
+
+- **Danish display:** `region` is `nl-NL` or `de-DE`, or a number in `vist` has a decimal comma (`0,5`).
+- **American display:** everything else, also when you can't tell. Date cells such as `31-12-2025` prove nothing; they can have a format of their own.
+
+| | American display | Danish display |
+|---|---|---|
+| `=DATE(2026,4,5)` in a cell without a format | Shows `4/5/2026`, month first. Say so when you propose a date | Shows `05-04-2026` (`05.04.2026` with `de-DE`) |
+| `#,##0 "kr."` and `0.0%` | Show `48,000 kr.` and `31.3%`. Say so | Show `48.000 kr.` and `31,3%` |
+| The user types `48.000` or `12,5` | Becomes 48, and text | Becomes 48000 and 12.5 |
+| The user types `05.04.2026` | Becomes 4 May | Becomes 5 April |
+| What you ask the user to type | `48000` and `2026-04-05`. That date also shows as `2026-04-05` | `48000` or `48.000`. Decimals with a comma: `1,5` (`1.5` becomes 1 May). Dates day first: `05-04-2026`, `5.4.2026` and `5/4/2026` all work |
+
+Pasted text is read the American way in both: `48.000` becomes 48.
 
 ## Message form
 
@@ -83,7 +98,7 @@ In a list without a total you can also empty the cells; say that the empty row s
 |---|---|
 | Bold, colours, borders | Home › Font |
 | Colour by rule | Home › Styles › Conditional Formatting |
-| Kr., thousands, percent, date format | Home › Number › More Number Formats, with a code such as `#,##0 "kr."` or `dd-mm-yyyy`. Numbers show the English way: 48,000 kr. |
+| Kr., thousands, percent, date format | Home › Number › More Number Formats, with a code such as `#,##0 "kr."` or `dd-mm-yyyy`. On an American display they show as 48,000 kr. |
 | Insert or delete rows and columns | Right-click the row number or column letter |
 | Chart | Insert › Charts; give the range, without the total row |
 | Table, sorting, filter, duplicates | Insert › Tables, Data › Sort & Filter, Data › Data Tools |
@@ -115,7 +130,7 @@ Use only the commands in [references/commands.md](references/commands.md), and c
 | `range.setValues` writes past the range you name | The range is only the first cell. Count the rows and columns in `values` |
 | `data.sort`, `insert.table`, `insert.chart` with the total row | Leave the total row out of the range |
 | `home.mergeCenter` deletes all but the first cell | Quote what disappears, or use `home.alignCenter` |
-| Formats show numbers the English way | `#,##0 "kr."` shows 48,000 kr. Say so |
+| Format codes are always written the English way | `#,##0 "kr."`, also on a Danish display. Not `Currency`, which shows dollars |
 | `home.conditionalFormat` | `preset` stands directly in `rule` |
 | Style, chart and format names | English only. A wrong chart type gives a column chart without an error |
 | Row numbers and chart numbers | Take them from the newest snapshot; they move when something is inserted or deleted |

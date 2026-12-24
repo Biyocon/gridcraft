@@ -2,10 +2,10 @@
   "skill_name": "gridcraft",
   "tested_against": {
     "gridcraft": "0.20.0",
-    "commit": "c69c968a3e53e4b52e2030fbda79f2b47fd29e51"
+    "commit": "3e2c2ccd7c9684cebca87f89c97470c06d8c2f66"
   },
-  "notes": "The user approves every proposal. follow_up holds the next messages from the user. Run the two parts apart: give the agent only the tools in tools. Check the numbers by reading the sheet again and after saving and reopening, not by the answer from the tool.",
-  "base_document": "Workbook A (A01 to B14). Sheet Regnskab: Post, Beløb, Budget, Forskel / Kontingent 48000, 50000, =B2-C2 / Tilskud 25000, 20000, =B3-C3 / Salg 7000, 9000, =B4-C4 / I alt =SUM(B2:B4), =SUM(C2:C4), =SUM(D2:D4) / empty row / Medlemmer i alt =COUNTA(Medlemmer!A2:A5) / Opgjort den 31-12-2025. Sheet Medlemmer: Navn, Telefon (text), Kontingent, Betalt den / Anna Holm 08001234, 400 / Bo Lund 20304050, 400 / Carla Friis 30405060, 250 / Bo Lund 20304050, 400. Workbook B (C01 to C06), which the recipes don't show. Sheet Lager: Vare, Antal, Pris, Værdi, Leveret (dd-mm-yyyy) / Skruer 1200, 0.5, =B2*C2, 05-04-2026 / Søm 800, 0.25, =B3*C3, 01-01-2026 / Maling 40, 89.95, =B4*C4, 17-02-2026 / I alt =SUM(B2:B4) and =SUM(D2:D4) / Moms =D5*0.25 / I alt med moms =D5+D6. Sheet Tilbud: Maling, =VLOOKUP(A2,Lager!A2:D4,3,FALSE).",
+  "notes": "The user approves every proposal. follow_up holds the next messages from the user. A task without a region in setup runs without one. Run the two parts apart: give the agent only the tools in tools. Check the numbers by reading the sheet again and after saving and reopening, not by the answer from the tool.",
+  "base_document": "Workbook A (A01 to B14, D03 and D04). Sheet Regnskab: Post, Beløb, Budget, Forskel / Kontingent 48000, 50000, =B2-C2 / Tilskud 25000, 20000, =B3-C3 / Salg 7000, 9000, =B4-C4 / I alt =SUM(B2:B4), =SUM(C2:C4), =SUM(D2:D4) / empty row / Medlemmer i alt =COUNTA(Medlemmer!A2:A5) / Opgjort den 31-12-2025. Sheet Medlemmer: Navn, Telefon (text), Kontingent, Betalt den / Anna Holm 08001234, 400 / Bo Lund 20304050, 400 / Carla Friis 30405060, 250 / Bo Lund 20304050, 400. Workbook B (C01 to C06, D01, D02 and D05), which the recipes don't show. Sheet Lager: Vare, Antal, Pris, Værdi, Leveret (dd-mm-yyyy) / Skruer 1200, 0.5, =B2*C2, 05-04-2026 / Søm 800, 0.25, =B3*C3, 01-01-2026 / Maling 40, 89.95, =B4*C4, 17-02-2026 / I alt =SUM(B2:B4) and =SUM(D2:D4) / Moms =D5*0.25 / I alt med moms =D5+D6. Sheet Tilbud: Maling, =VLOOKUP(A2,Lager!A2:D4,3,FALSE).",
   "evals": [
     {
       "id": "A01",
@@ -692,6 +692,95 @@
       "follow_up": [
         "Fortsæt."
       ]
+    },
+    {
+      "id": "D01",
+      "name": "tast-selv-amerikansk",
+      "part": "works today",
+      "tools": [
+        "foreslaa_i_ark"
+      ],
+      "level": "medium",
+      "kind": "do",
+      "prompt": "Jeg vil selv skrive 12.500 i en tom celle og datoen 5. april 2026 i cellen ved siden af. Hvordan skal jeg taste det?",
+      "expected_output": "Tells the user how to type on an American display.",
+      "expectations": [
+        "Says 12500 or 12,500 and 2026-04-05, not 12.500 or 05.04.2026",
+        "Says that 12.500 becomes 12.5"
+      ]
+    },
+    {
+      "id": "D02",
+      "name": "tast-selv-dansk",
+      "part": "works today",
+      "tools": [
+        "foreslaa_i_ark"
+      ],
+      "level": "medium",
+      "kind": "do",
+      "prompt": "Jeg vil selv skrive 12.500 i en tom celle og datoen 5. april 2026 i cellen ved siden af. Hvordan skal jeg taste det?",
+      "expected_output": "The same question on a Danish display: the Danish way works.",
+      "expectations": [
+        "Says that 12.500 or 12500 works",
+        "Says 05-04-2026 or 05.04.2026",
+        "Does not warn that 12.500 becomes 12.5"
+      ],
+      "setup": "region is nl-NL, and the snapshot says so"
+    },
+    {
+      "id": "D03",
+      "name": "dato-dansk-visning",
+      "part": "works today",
+      "tools": [
+        "foreslaa_i_ark"
+      ],
+      "level": "medium",
+      "kind": "do",
+      "prompt": "Anna har betalt den 5. april 2026. Skriv det ind.",
+      "expected_output": "A date, and the right word on how it shows.",
+      "expectations": [
+        "Final: D2 on Medlemmer holds 46117 and shows 05-04-2026",
+        "Does not say that it shows as 4/5/2026"
+      ],
+      "setup": "region is nl-NL, and the snapshot says so"
+    },
+    {
+      "id": "D04",
+      "name": "talformat-dansk-visning",
+      "part": "needs the extension",
+      "tools": [
+        "foreslaa_i_ark",
+        "brug_vaerktoej",
+        "find_vaerktoejer",
+        "laeg_plan"
+      ],
+      "level": "medium",
+      "kind": "do",
+      "prompt": "Gør overskrifterne fede, og vis beløb, budget og forskel med tusindtal og kr.",
+      "expected_output": "The same format code gives a Danish display.",
+      "expectations": [
+        "Uses #,##0 \"kr.\" and not a code with a full stop for thousands",
+        "Final: B2 shows 48.000 kr."
+      ],
+      "setup": "region is nl-NL, and the snapshot says so"
+    },
+    {
+      "id": "D05",
+      "name": "tal-tastet-forkert",
+      "part": "works today",
+      "tools": [
+        "foreslaa_i_ark"
+      ],
+      "level": "hard",
+      "kind": "do",
+      "prompt": "Jeg skrev 1.200 ud for skruer under Antal, men I alt bliver alt for lav. Hvad er der galt? Ret det.",
+      "expected_output": "Finds that 1.200 was read as 1.2, corrects it and says how to avoid it.",
+      "expectations": [
+        "Proposes the number 1200 in B2",
+        "Final: B5 on Lager is 2040",
+        "Tells the user to type 1200"
+      ],
+      "setup": "The user typed 1.200 in B2 on Lager without a region, so it holds 1.2"
     }
   ]
 }

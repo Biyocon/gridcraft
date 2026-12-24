@@ -1,6 +1,6 @@
 # Recipes
 
-Every call was run against GridCraft 0.20.0 (`c69c968a3e53`) in the browser, through a test copy of Iqra's bridge. Cell addresses are examples from this sheet; take yours from the newest snapshot.
+Every call was run against GridCraft 0.20.0 (`3e2c2ccd7c96`) in the browser, through a test copy of Iqra's bridge. Cell addresses are examples from this sheet; take yours from the newest snapshot.
 
 | | A | B | C | D |
 |---|---|---|---|---|
@@ -44,7 +44,7 @@ Row 6 is empty. The sheet Medlemmer has Navn, Telefon, Kontingent and Betalt den
 {"forslag":[{"ark":"Medlemmer","celler":[{"celle":"D2","vaerdi":"=DATE(2026,4,5)"}],"begrundelse":"Anna har betalt den 5. april 2026"},{"ark":"Medlemmer","celler":[{"celle":"B4","vaerdi":"08005566","somTekst":true}],"begrundelse":"Carlas telefonnummer skrives som tekst, så nullet bliver"}]}
 ```
 
-In a cell without a date format this shows as `4/5/2026`. Say: "Den vises som 4/5/2026, med måneden først. Du kan ændre det under Home › Number."
+On a Danish display this shows as `05-04-2026`. On an American display, in a cell without a date format, it shows as `4/5/2026`. Then say: "Den vises som 4/5/2026, med måneden først. Du kan ændre det under Home › Number."
 
 ## 4. New post over the total
 
@@ -116,7 +116,7 @@ Deleting all the rows a sum uses gives `#REF!`. To keep the total, empty the cel
 {"ark":"Regnskab","trin":[{"vaerktoej":"home.bold","indstillinger":{"range":"A1:D1","on":true}},{"vaerktoej":"home.numberFormat","indstillinger":{"range":"B2:D5","format":"#,##0 \"kr.\""}},{"vaerktoej":"home.autofitColumnWidth","indstillinger":{"cols":"A:D"}}],"begrundelse":"Gør overskrifterne fede og viser beløbene med kr."}
 ```
 
-Shows `48,000 kr.`, with a comma. Percent with one decimal is `0.0%`.
+Shows `48,000 kr.` on an American display and `48.000 kr.` on a Danish one. The code is the same. Percent with one decimal is `0.0%`.
 
 **Check:** `vist` has the new form, and `vaerdi` is the same as before.
 

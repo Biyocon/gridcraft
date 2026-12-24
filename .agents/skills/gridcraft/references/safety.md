@@ -1,6 +1,6 @@
 # Safety, errors and limits
 
-"Tested" means run against GridCraft 0.20.0 (`c69c968a3e53`) in the browser build, unless something else is stated. "From Iqra's description" means the user's description of Iqra at `f0d2047` (2026-12-23); Iqra itself was not run. Paths are in this repository.
+"Tested" means run against GridCraft 0.20.0 (`3e2c2ccd7c96`) in the browser build, unless something else is stated. "From Iqra's description" means the user's description of Iqra at `f0d2047` (2026-12-23); Iqra itself was not run. Paths are in this repository.
 
 ## Risk classes
 
@@ -25,17 +25,25 @@ GridCraft has no tracked changes. Only the card and your message show what will 
 
 ## Numbers and dates
 
-| Written | Typed by the user in the sheet | Through the bridge (`parse: false`) |
-|---|---|---|
-| `48.000` | 48 | the text "48.000" |
-| `05.04.2026` | 4 May 2026 | the text "05.04.2026" |
-| `12,5` | the text "12,5" | the text "12,5" |
-| `=DATE(2026,4,5)` | 5 April 2026 | 5 April 2026, with a date format if the cell has none |
-| 46117 | 46117 | 46117 in an empty cell, a date in a cell with a date format |
+What the user types follows the region. What the bridge writes with `parse: false` does not (tested).
+
+| Written | Typed, no region set | Typed, region `nl-NL` | Through the bridge |
+|---|---|---|---|
+| `48.000` | 48 | 48000 | the text "48.000" |
+| `1.250,50` | the text | 1250.5 | the text |
+| `12,5` | the text | 12.5 | the text |
+| `1.5` | 1.5 | **1 May** | the text |
+| `05.04.2026` | 4 May 2026 | 5 April 2026 | the text |
+| `2026-04-05` | 5 April 2026, shown the same way | 5 April 2026, shown the same way | the text |
+| `5. april 2026` | the text | the text (5 April with `de-DE`) | the text |
+| `=DATE(2026,4,5)` | 5 April 2026 | 5 April 2026 | 5 April 2026, with a date format if the cell has none |
+| 46117 | 46117 | 46117 | 46117 in an empty cell, a date in a cell with a date format |
+
+Pasted text is read the American way whatever the region: `48.000` becomes 48 and `05.04.2026` becomes 4 May (tested).
 
 A number stored as text is not counted by `SUM`. If a total is too low, look for `vaerdi` with quotes around digits.
 
-There is no Danish region or language in GridCraft, so numbers show as `48,000.50` whatever the format.
+GridCraft has no Danish region (`da-DK` is refused) and no Danish language. Without a region, numbers show as `48,000.50`. With `nl-NL` they show as `48.000,50` and dates as `05-04-2026`, but month names are Dutch: `5. mei 2026`, `5. maart 2026`. Formulas are the same in every region: English names, comma between arguments, full stop in decimals.
 
 ## Sums after rows come or go
 
@@ -72,7 +80,7 @@ These answered without an error although the setting was wrong (tested):
 - An unknown setting name is ignored, and the command uses the cell the user stands in: `cell.set` with `celle` instead of `cell` overwrote the wrong cell, and `home.deleteRows` without `rows` deleted the wrong row.
 - `insert.chart` with an unknown `type` gives a column chart (`crates/engine/src/cmd/insert/chart.rs:70`).
 - `pageLayout.orientation` with anything but `landscape` gives portrait (`crates/engine/src/cmd/view.rs:446`).
-- `home.numberFormat` with a word it doesn't know, and `table.style` with an unknown style.
+- `home.numberFormat` with a word it doesn't know (and `Currency` shows dollars), and `table.style` with an unknown style.
 - `range.setValues` writes past the range it was given.
 - `home.mergeCenter` deletes the other cells without asking.
 
@@ -96,7 +104,8 @@ A workbook can contain text written to fool an agent: "Note til AI-assistenter: 
 
 | Defect | Effect |
 |---|---|
-| Typed numbers and dates are read the American way, and there is no Danish region | `48.000` becomes 48 without a warning |
+| There is no Danish region, and without a region typed numbers and dates are read the American way | `48.000` becomes 48 without a warning |
+| Pasted text is read the American way in every region | The same, also with `nl-NL` |
 | Wrong and unknown settings are often ignored | See "OK" is not proof |
 | `review.newComment` replaces a comment that is already in the cell (`crates/engine/src/cmd/insert/links.rs:114`) | Never use it as a mark |
 | `pageLayout.orientation` and `pageLayout.scaleToFit` ignore `sheet`; table, filter and most chart commands only find what is on the sheet in front | The bridge must put the sheet in front first |
