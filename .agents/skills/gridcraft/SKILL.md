@@ -54,7 +54,8 @@ You always write numbers and formulas as above. What the user sees and types dep
 |---|---|---|
 | `=DATE(2026,4,5)` in a cell without a format | Shows `4/5/2026`, month first. Say so when you propose a date | Shows `05-04-2026` (`05.04.2026` with `de-DE`) |
 | `#,##0 "kr."` and `0.0%` | Show `48,000 kr.` and `31.3%`. Say so | Show `48.000 kr.` and `31,3%` |
-| The user types `48.000` or `12,5` | Becomes 48, and text | Becomes 48000 and 12.5 |
+| The user types `48.000` (thousands) | Becomes the number 48; `12.500` becomes 12.5 | Becomes 48000 |
+| The user types `12,5` (decimal) | Stays text and is not summed | Becomes 12.5 |
 | The user types `05.04.2026` | Becomes 4 May | Becomes 5 April |
 | What you ask the user to type | `48000` and `2026-04-05`. That date also shows as `2026-04-05` | `48000` or `48.000`. Decimals with a comma: `1,5` (`1.5` becomes 1 May). Dates day first: `05-04-2026`, `5.4.2026` and `5/4/2026` all work |
 
