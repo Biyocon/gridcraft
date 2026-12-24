@@ -6,7 +6,7 @@ For part 2 of SKILL.md. You can use these commands when you have the tool `brug_
 
 **This list does not replace the running version.** If `find_vaerktoejer` doesn't find a command, or its settings differ, the running version wins.
 
-- **Tested:** GridCraft 0.20.0, commit `c69c968a3e53`, in the browser build (Chromium). All commands except `file.exportPdf` ran inside `automate.runScript` on a sheet that was not in front. Each changed the saved .xlsx on the right sheet only, gave one undo step, and one undo gave the same file back. `file.exportPdf` ran on its own and handed over a PDF.
+- **Tested:** GridCraft 0.20.0, commit `3e2c2ccd7c96`, in the browser build (Chromium). All commands except `file.exportPdf` ran inside `automate.runScript` on a sheet that was not in front. Each changed the saved .xlsx on the right sheet only, gave one undo step, and one undo gave the same file back. `file.exportPdf` ran on its own and handed over a PDF.
 - **Headless:** the same engine; not every setting was run there. **Desktop:** not tested.
 
 Classes: **change** = propose first. **always** = deletes, overwrites or exports, so name what is lost and never treat a general permission as approval.
@@ -49,7 +49,7 @@ Settings marked `*` are required by the bridge, also where GridCraft doesn't dem
 
 | Command | Settings | Class | What it does and what to know |
 |---|---|---|---|
-| `home.numberFormat` | `range`*, `format`* | change | Number format as a code, for example `#,##0 "kr."`, `0.0%`, `dd-mm-yyyy`. Numbers always show with an English comma and full stop |
+| `home.numberFormat` | `range`*, `format`* | change | Number format as a code, for example `#,##0 "kr."`, `0.0%`, `dd-mm-yyyy`. The code is written the English way in every region. Not `Currency`, which shows dollars |
 | `home.bold` | `range`*, `on`* | change | Bold. Without `on` it switches |
 | `home.italic` | `range`*, `on`* | change | Italic |
 | `home.underline` | `range`*, `on`*, `style` | change | Underline |

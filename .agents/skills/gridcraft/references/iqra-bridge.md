@@ -2,7 +2,7 @@
 
 For developers. The agent doesn't need this file to do its work.
 
-**Source:** the user's description of Iqra at `main`, commit `f0d2047` (2026-12-23). Iqra's code was not read or run here. Statements marked **tested** were run against GridCraft 0.20.0 (`c69c968a3e53`) in Chromium, with a test copy of the bridge.
+**Source:** the user's description of Iqra at `main`, commit `f0d2047` (2026-12-23). Iqra's code was not read or run here. Statements marked **tested** were run against GridCraft 0.20.0 (`3e2c2ccd7c96`) in Chromium, with a test copy of the bridge.
 
 | Part | Status |
 |---|---|
@@ -85,7 +85,7 @@ Iqra and GridCraft have different origins on purpose. The bridge and GridCraft s
 | Refused when the content has changed | Yes | Meets it |
 | Don't write while the user is typing in a cell | `mode` is checked and the keyboard locked. Made 2026-12-23, not merged at the time of writing | Meets it once merged |
 | One card is one undo step, rolled back as a whole | One step per cell; old values written back | Improvement 1 |
-| Dates | `=DATE(…)` works today, but the card and the user see the formula | Improvement 2 |
+| Danish numbers and dates | Shown and typed the American way | Improvement 2 |
 
 # Two small improvements to today
 
@@ -104,15 +104,33 @@ Iqra and GridCraft have different origins on purpose. The bridge and GridCraft s
 
 **Gain (tested):** three cells gave one step, "Run Script". When the second cell failed, all values were as before and there were no extra steps.
 
-**Conditions:** the build from commit `c69c968`; the official 0.20.0 refuses a script without a name (from the description). `trusted: true` is needed: a file that has a stored script of its own refuses the call without it (**tested**). It covers this call only.
+**Conditions:** a build from commit `c69c968` or later; the official 0.20.0 refuses a script without a name (from the description). `trusted: true` is needed: a file that has a stored script of its own refuses the call without it (**tested**). It covers this call only.
 
-## 2. Accept a date as a date
+## 2. Set the region when GridCraft is ready
 
-**Problem:** the agent has no way of writing a date except as a number or a formula.
+**Problem (tested):** without a region, `48.000` typed by the user becomes 48 and `05.04.2026` becomes 4 May, without a warning. Dates from the agent show as `4/5/2026`.
 
-**Change:** accept `{"celle":"D2","dato":"2026-04-05"}`. The bridge writes the serial number, and in the same script `home.numberFormat` with `dd-mm-yyyy`, when the cell has no date format.
+**Change:** once, after `gridcraft:ready`:
 
-**Gain:** 5 April shows as `05-04-2026` instead of `4/5/2026`, and the cell holds a date instead of a formula. The two commands together are **tested**; the field `dato` is not built.
+```json
+{"command":"app.region","params":{"region":"nl-NL"}}
+```
+
+Add `"region": "nl-NL"` to the snapshot, so the agent knows what the user sees.
+
+**Gain (tested):** the user's `48.000`, `1.250,50`, `12,5` and `05.04.2026` are read right. Numbers show as `48.000,50` and dates as `05-04-2026`, also in cells that `=DATE(…)` fills. No new field for dates is needed.
+
+**What it doesn't touch (tested):** the call gave no undo step, didn't mark the file as changed, and the saved file was the same. Files opened afterwards follow the region. `range.setValues` and scripts work as before; the commands and recipes of this skill gave the same results with and without it. GridCraft remembers the choice in the browser, but the call can be made at every start.
+
+| Region | Date | For Danish users |
+|---|---|---|
+| `nl-NL` | `05-04-2026` | Closest. Month names in formats are Dutch (`mei`, `maart`), so use formats with digits. "5. april 2026" stays text |
+| `de-DE` | `05.04.2026` | Reads "5. april 2026" too, but shows it as `5-Apr-26` |
+| `da-DK` | – | Refused. Doesn't exist |
+
+**Conditions:** a build from commit `3e2c2ccd` or later. In earlier builds the region changes what is shown but not how typing is read, so `48.000` would be typed as it looks and still become 48 (**tested** on `c69c968`). Don't set it there.
+
+**Still wrong with a region (tested):** text that is pasted is read the American way, and `1.5` becomes 1 May.
 
 # The extension
 
@@ -213,6 +231,7 @@ The agent can't use a table, a chart or a filter it doesn't know about. `docInsp
 | `flettet`, `filter`, `fastlaast`, `synlighed`, `beskyttet` | `merges`, `autofilter`, `freeze`, `visibility`, `protected` |
 | `kommentarer`, `betingedeFormater`: number | `comments`, `conditionalFormats` |
 | `navne` for the workbook | `names` |
+| `region` for the workbook | `app.region` with `{}` |
 
 ## Order of building
 
@@ -232,7 +251,7 @@ Everything that overwrites, deletes, moves, inserts or exports should still wait
 
 # What the bridge can't solve
 
-What the user types is read the American way: `48.000` becomes 48 (**tested**) and `05.04.2026` becomes 4 May (from the description; **tested** with `range.setValues`). `app.region` has no `da-DK` and doesn't change typing (from the description). It takes a Danish region in GridCraft itself.
+Danish month names, and pasted text such as `48.000`, which becomes 48 in every region (**tested**). That takes a `da-DK` region and regional pasting in GridCraft itself.
 
 # To check in Iqra
 
